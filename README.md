@@ -34,7 +34,9 @@ A modern, feature-rich web application for creating and editing diagrams and Ent
 - **Graph Layout**: [ELK.js 0.11.1](https://www.eclipse.org/elk/) - Automatic graph layout engine
 - **State Management**: [Zustand 5.0.12](https://github.com/pmndrs/zustand) - Lightweight state management
 - **Data Fetching**: [TanStack Query 5.97.0](https://tanstack.com/query) - Server state management
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com) - Utility-first CSS framework
+- **Styling**: [Tailwind CSS 4.2.2](https://tailwindcss.com) - Utility-first CSS framework (pinned, see note below)
+
+> **Tailwind pin:** `tailwindcss` and `@tailwindcss/postcss` are pinned to exactly `4.2.2`. Tailwind 4.3.x pulls in `magic-string` 1.x (ESM-only), which breaks the Next.js 16.2.2 CSS build. Upgrade only with a passing `npm run build`.
 - **Language**: [TypeScript 5](https://www.typescriptlang.org) - Type-safe JavaScript
 - **Image Export**: [html-to-image 1.11.11](https://github.com/bubkoo/html-to-image) - DOM to image conversion
 
@@ -78,6 +80,9 @@ src/
 │   └── themeUtils.ts            # Theme utility functions
 └── types/                       # TypeScript type definitions
     └── theme-types.ts           # Theme type definitions
+public/
+├── brand/                       # Brand assets (banner, square, logo lockups, icon SVG)
+└── favicon.ico, icon.svg, ...   # Favicons and app icons (generated from the icon)
 ```
 
 ## Getting Started

@@ -7,9 +7,16 @@
  * @module eraser/page
  */
 
-"use client";
+import type { Metadata } from "next";
 
 import ERDCanvas from "@/components/erd/ERDCanvas";
+
+export const metadata: Metadata = {
+  title: "ERD Generator: Schema to Diagram",
+  description:
+    "Free online ERD generator. Write your database schema as simple text and get an entity relationship diagram instantly, with crow's foot notation and PNG export.",
+  alternates: { canonical: "/erd" },
+};
 
 /**
  * HomePage Component

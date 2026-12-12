@@ -35,6 +35,7 @@ import {
 
 import "reactflow/dist/style.css";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import DSLPanel from "./DSLPanel";
@@ -96,10 +97,22 @@ function toExportFileName(title?: string) {
  *
  * @returns {JSX.Element} The complete ERD editor interface
  */
+// Canvas panel buttons (Home, Export PNG). Colours follow the in-app theme, not
+// the OS, so hover styles are picked from `theme` rather than Tailwind `dark:`.
+const PANEL_BUTTON_BASE_CLASS =
+  "rounded-xl border px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+const PANEL_BUTTON_DARK_CLASS =
+  "border-[#2A2D31] bg-[#101113] text-[#F5F5F5] [&:not(:disabled)]:hover:bg-[#1D2025]";
+const PANEL_BUTTON_LIGHT_CLASS =
+  "border-[#D0D5DD] bg-white text-[#101828] [&:not(:disabled)]:hover:bg-neutral-100";
+
 function ERDContent() {
   // Theme state management
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const canvasTheme = useMemo(() => getERDTheme(theme), [theme]);
+  const panelButtonClass = `${PANEL_BUTTON_BASE_CLASS} ${
+    theme === "dark" ? PANEL_BUTTON_DARK_CLASS : PANEL_BUTTON_LIGHT_CLASS
+  }`;
 
   // DOM reference for export functionality
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
@@ -361,18 +374,20 @@ function ERDContent() {
             }}
           />
 
+          {/* Top-left panel: link back to the home page */}
+          <Panel position="top-left">
+            <Link href="/" className={`inline-block ${panelButtonClass}`}>
+              Home
+            </Link>
+          </Panel>
+
           {/* Top-right panel with export button */}
           <Panel position="top-right">
             <button
               type="button"
               onClick={handleExportPng}
               disabled={isExporting || nodes.length === 0}
-              className="rounded-xl border px-4 py-2 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60"
-              style={{
-                borderColor: canvasTheme.border,
-                backgroundColor: canvasTheme.panel,
-                color: canvasTheme.text,
-              }}
+              className={panelButtonClass}
             >
               {isExporting ? "Exporting..." : "Export PNG"}
             </button>

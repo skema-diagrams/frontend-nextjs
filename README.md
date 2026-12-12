@@ -2,6 +2,8 @@
 
 A modern, feature-rich web application for creating and editing diagrams and Entity-Relationship Diagrams (ERD) with an intuitive visual interface. Built with Next.js, React Flow, and TypeScript.
 
+**Live demo:** [https://devdiagram.vercel.app](https://devdiagram.vercel.app)
+
 ## Features
 
 ### 🎨 Draw Module
@@ -16,6 +18,8 @@ A modern, feature-rich web application for creating and editing diagrams and Ent
 - **Visual ERD Designer** - Create database schemas visually with crow's foot notation
 - **DSL Support** - Define entities and relationships using a custom Domain-Specific Language (DSL)
 - **Auto-Layout** - Automatic graph layout using ELK.js for optimal diagram arrangement
+- **Example Templates** - One-click E-commerce, Blog and SaaS schemas to start from
+- **Parse-Error Feedback** - Invalid DSL shows an inline error message while the last valid diagram stays on screen
 - **Syntax Highlighting** - Built-in syntax help and validation for DSL definitions
 - **Theme Support** - Light and dark theme options for comfortable viewing
 
@@ -32,8 +36,6 @@ A modern, feature-rich web application for creating and editing diagrams and Ent
 - **UI Library**: [React 19.2.4](https://react.dev) - Modern React with concurrent features
 - **Diagram Rendering**: [React Flow 11.11.4](https://reactflow.dev) - Interactive node-based UI library
 - **Graph Layout**: [ELK.js 0.11.1](https://www.eclipse.org/elk/) - Automatic graph layout engine
-- **State Management**: [Zustand 5.0.12](https://github.com/pmndrs/zustand) - Lightweight state management
-- **Data Fetching**: [TanStack Query 5.97.0](https://tanstack.com/query) - Server state management
 - **Styling**: [Tailwind CSS 4.2.2](https://tailwindcss.com) - Utility-first CSS framework (pinned, see note below)
 
 > **Tailwind pin:** `tailwindcss` and `@tailwindcss/postcss` are pinned to exactly `4.2.2`. Tailwind 4.3.x pulls in `magic-string` 1.x (ESM-only), which breaks the Next.js 16.2.2 CSS build. Upgrade only with a passing `npm run build`.
@@ -50,8 +52,13 @@ src/
 │   │   └── DrawClient.tsx        # Draw client component
 │   ├── erd/                      # ERD module
 │   │   └── page.tsx             # ERD page entry point
-│   ├── layout.tsx               # Root layout
+│   ├── layout.tsx               # Root layout (site metadata, analytics)
 │   ├── page.tsx                 # Home page
+│   ├── error.tsx                # Runtime error page
+│   ├── not-found.tsx            # 404 page
+│   ├── robots.ts                # robots.txt
+│   ├── sitemap.ts               # sitemap.xml
+│   ├── opengraph-image.tsx      # 1200x630 social preview image
 │   └── globals.css              # Global styles
 ├── components/                   # Reusable React components
 │   ├── draw/                    # Draw module components
@@ -73,7 +80,8 @@ src/
 │       ├── layout.ts            # Graph layout logic
 │       ├── theme.ts             # Theme utilities
 │       ├── types.ts             # Type definitions
-│       └── sample.dsl.ts        # Sample DSL templates
+│       ├── sample.dsl.ts        # Sample DSL
+│       └── templates.ts         # Example ERD templates (E-commerce, Blog, SaaS)
 ├── providers/                   # React context providers
 │   └── ThemeProvider.tsx        # Theme context provider
 ├── utils/                       # Utility functions
@@ -154,8 +162,8 @@ Navigate to `/draw` to access the drawing canvas. Use the Draw.io editor to crea
 
 Navigate to `/erd` to create Entity-Relationship Diagrams:
 
-1. **Define Entities**: Use the DSL panel to define your database schema
-2. **View Diagram**: The canvas automatically renders your entities and relationships
+1. **Define Entities**: Use the DSL panel to define your database schema, or click a template (E-commerce, Blog, SaaS) to start from one
+2. **View Diagram**: The canvas automatically renders your entities and relationships. If the DSL is invalid, an error message appears and the last valid diagram stays visible
 3. **Customize**: Adjust layout, colors, and styling using the theme toggle
 4. **Export**: Export your diagram as an image
 
@@ -210,8 +218,6 @@ Toggle themes using the theme switcher in the UI or programmatically via the The
 
 - **React Flow**: Efficient rendering of large diagrams with virtualization
 - **ELK.js**: Fast automatic layout calculation for complex graphs
-- **Zustand**: Minimal re-renders with fine-grained state management
-- **TanStack Query**: Smart caching and background synchronization
 - **Tailwind CSS**: Optimized CSS with tree-shaking and purging
 
 ## Browser Support

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { ThemeProvider } from "../providers/ThemeProvider";
 
 const geistSans = Geist({
@@ -14,8 +16,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Skema - Diagram Builder",
-  description: "Build diagrams effortlessly. Use a visual canvas or generate ERDs from structured data.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["ERD generator", "schema to diagram", "entity relationship diagram", "database diagram", "draw.io"],
+  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -26,13 +32,16 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Skema - Diagram Builder",
-    description: "Draw freely on a canvas, or turn a schema into an ERD in seconds.",
-    images: [{ url: "/brand/skema-banner-2560x1440.png", width: 2560, height: 1440, alt: "Skema" }],
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/brand/skema-banner-2560x1440.png"],
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
@@ -49,6 +58,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ThemeProvider>{children}</ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

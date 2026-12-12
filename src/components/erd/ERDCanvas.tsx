@@ -43,7 +43,7 @@ import SyntaxHelpModal from "./SyntaxHelpModal";
 import { nodeTypes, edgeTypes } from "./flowConfig";
 
 import { sampleDSL } from "@/lib/erd/sample.dsl";
-import { parseDSL } from "@/lib/erd/parser";
+import { parseDSLWithErrors } from "@/lib/erd/parser";
 import { getLayoutedElements } from "@/lib/erd/layout";
 // import { getLayoutedElements } from "@/lib/erd/layout-backup";
 import { getERDTheme, resolveDiagramColor } from "@/lib/erd/theme";
@@ -113,9 +113,15 @@ function ERDContent() {
   const { getNodes } = useReactFlow<ERDNodeData | TitleNodeData, ERDEdgeData>();
 
   // Parse DSL into structured schema
-  const parsed = useMemo(() => {
-    return parseDSL(dsl);
-  }, [dsl]);
+  const parseResult = useMemo(() => parseDSLWithErrors(dsl), [dsl]);
+  const hasErrors = parseResult.errors.length > 0;
+
+  // Keep the last valid schema on screen while the DSL has errors
+  const [lastValidSchema, setLastValidSchema] = useState(parseResult.schema);
+  if (!hasErrors && parseResult.schema !== lastValidSchema) {
+    setLastValidSchema(parseResult.schema);
+  }
+  const parsed = hasErrors ? lastValidSchema : parseResult.schema;
 
   // ReactFlow node and edge state management
   const [nodes, setNodes, onNodesChange] = useNodesState<ERDNodeData | TitleNodeData>([]);
@@ -289,7 +295,7 @@ function ERDContent() {
 
         {/* DSL code editor textarea */}
         <div className="mb-4 h-[calc(90vh-60px)]">
-          <DSLPanel value={dsl} onChange={setDsl} theme={theme} />
+          <DSLPanel value={dsl} onChange={setDsl} theme={theme} errors={parseResult.errors} />
         </div>
 
         {/* Syntax help button */}

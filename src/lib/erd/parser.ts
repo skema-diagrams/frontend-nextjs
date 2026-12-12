@@ -7,7 +7,7 @@
  * @module parser
  */
 
-import { Entity, ERDSchema, Relation, RelationType } from "./types";
+import { Entity, ERDParseError, ERDParseResult, ERDSchema, Relation, RelationType } from "./types";
 
 /**
  * Removes surrounding double quotes from a string
@@ -84,13 +84,16 @@ function parseReference(reference: string) {
  * - Configuration directives (title, notation, colors, etc.)
  *
  * @param {string} input - Raw ERD DSL text
- * @returns {ERDSchema} Parsed schema with entities, relations, and config
+ * @returns {ERDParseResult} Parsed schema plus any syntax errors with 1-based line numbers
  */
-export function parseDSL(input: string): ERDSchema {
+export function parseDSLWithErrors(input: string): ERDParseResult {
   const lines = input.split("\n").map((line) => line.trim());
 
   const entities: Entity[] = [];
   const relations: Relation[] = [];
+  const relationLines: number[] = [];
+  const errors: ERDParseError[] = [];
+  let currentEntityLine = 0;
 
   // Initialize default configuration
   const config: ERDSchema["config"] = {
@@ -105,7 +108,8 @@ export function parseDSL(input: string): ERDSchema {
   let currentEntity: Entity | null = null;
 
   // Parse each line
-  for (const rawLine of lines) {
+  for (const [index, rawLine] of lines.entries()) {
+    const lineNumber = index + 1;
     const line = rawLine.trim();
 
     // Skip empty lines
@@ -135,7 +139,15 @@ export function parseDSL(input: string): ERDSchema {
         color = props.color;
       }
 
+      if (currentEntity) {
+        errors.push({
+          line: currentEntityLine,
+          message: `Entity "${currentEntity.name}" is missing a closing "}"`,
+        });
+      }
+
       // Create new entity
+      currentEntityLine = lineNumber;
       currentEntity = {
         name: stripQuotes(name),
         icon,
@@ -150,6 +162,9 @@ export function parseDSL(input: string): ERDSchema {
 
     // Handle entity block end
     if (line === "}") {
+      if (!currentEntity) {
+        errors.push({ line: lineNumber, message: 'Unexpected "}" with no open entity' });
+      }
       currentEntity = null;
       continue;
     }
@@ -167,6 +182,8 @@ export function parseDSL(input: string): ERDSchema {
           fk: parts.includes("fk"), // Foreign key modifier
           uq: parts.includes("uq"), // Unique modifier
         });
+      } else {
+        errors.push({ line: lineNumber, message: `Field "${line}" needs a name and a type, e.g. "id uuid pk"` });
       }
 
       continue;
@@ -216,6 +233,11 @@ export function parseDSL(input: string): ERDSchema {
       // Split by operator to get source and target references
       const [left, right] = relationLine.split(operator).map((value) => value.trim());
 
+      if (!left || !right) {
+        errors.push({ line: lineNumber, message: `Relationship "${line}" needs an entity on both sides of "${operator}"` });
+        continue;
+      }
+
       const source = parseReference(left);
       const target = parseReference(right);
 
@@ -247,12 +269,42 @@ export function parseDSL(input: string): ERDSchema {
         type,
         color: relationProperties.color,
       });
+      relationLines.push(lineNumber);
+      continue;
     }
+
+    errors.push({ line: lineNumber, message: `Unrecognized syntax: "${line}"` });
   }
 
+  if (currentEntity) {
+    errors.push({ line: currentEntityLine, message: `Entity "${currentEntity.name}" is missing a closing "}"` });
+  }
+
+  // Relationships must point at entities that are defined
+  const entityNames = new Set(entities.map((entity) => entity.name));
+  relations.forEach((relation, index) => {
+    for (const name of [relation.sourceEntity, relation.targetEntity]) {
+      if (!entityNames.has(name)) {
+        errors.push({ line: relationLines[index], message: `Relationship refers to unknown entity "${name}"` });
+      }
+    }
+  });
+
+  errors.sort((a, b) => a.line - b.line);
+
   return {
-    entities,
-    relations,
-    config,
+    schema: { entities, relations, config },
+    errors,
   };
+}
+
+/**
+ * Parses ERD DSL input into a structured schema, ignoring syntax errors.
+ * Use parseDSLWithErrors when errors need to be shown to the user.
+ *
+ * @param {string} input - Raw ERD DSL text
+ * @returns {ERDSchema} Parsed schema with entities, relations, and config
+ */
+export function parseDSL(input: string): ERDSchema {
+  return parseDSLWithErrors(input).schema;
 }

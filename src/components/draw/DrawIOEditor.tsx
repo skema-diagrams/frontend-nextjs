@@ -40,6 +40,7 @@ const DEFAULT_XML = `
 </mxfile>
 `;
 
+const DRAWIO_ORIGIN = "https://embed.diagrams.net";
 const LOAD_TIMEOUT_MS = 10_000;
 const REINIT_DELAY_MS = 50;
 
@@ -62,10 +63,9 @@ const CONFIGURE_PAYLOAD = {
   },
 } as const;
 
-const BUTTON_CLASS =
-  "rounded-lg border px-4 py-2 text-sm transition-colors " +
-  "border-[#D0D5DD] bg-white text-[#101828] hover:bg-neutral-100 " +
-  "dark:border-[#2A2D31] dark:bg-[#141518] dark:text-[#F5F5F5] dark:hover:bg-[#1D2025]";
+const BUTTON_BASE_CLASS = "rounded-lg border px-4 py-2 text-sm transition-colors";
+const BUTTON_LIGHT_CLASS = "border-[#D0D5DD] bg-white text-[#101828] hover:bg-neutral-100";
+const BUTTON_DARK_CLASS = "border-[#2A2D31] bg-[#141518] text-[#F5F5F5] hover:bg-[#1D2025]";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -99,14 +99,14 @@ export default function DrawIOEditor({
 
   // ── Derived URL ───────────────────────────────────────────────────────────
   const drawioUrl = useMemo(() => {
-    const url = new URL("https://embed.diagrams.net/");
+    const url = new URL(`${DRAWIO_ORIGIN}/`);
     url.searchParams.set("embed",     "1");
     url.searchParams.set("proto",     "json");
     url.searchParams.set("spin",      "1");
     url.searchParams.set("configure", "1");
     url.searchParams.set("libraries", "1");
     url.searchParams.set("dark", mode === "dark" ? "1" : "0");
-    url.searchParams.set("ui",   mode === "dark" ? "dark" : "min");
+    url.searchParams.set("ui",   mode === "dark" ? "dark" : "kennedy");
     return url.toString();
   }, [mode]);
 
@@ -116,7 +116,7 @@ export default function DrawIOEditor({
 
   // ── Helpers ───────────────────────────────────────────────────────────────
   const postToFrame = useCallback((message: object) => {
-    iframeRef.current?.contentWindow?.postMessage(JSON.stringify(message), "*");
+    iframeRef.current?.contentWindow?.postMessage(JSON.stringify(message), DRAWIO_ORIGIN);
   }, []);
 
   const clearLoadTimeout = useCallback(() => {
@@ -180,6 +180,7 @@ export default function DrawIOEditor({
 
     const onMessage = (event: MessageEvent) => {
       if (!isMountedRef.current || !event.data) return;
+      if (event.origin !== DRAWIO_ORIGIN || event.source !== iframeRef.current?.contentWindow) return;
 
       let msg: DrawIOMessage;
       try {
@@ -251,6 +252,10 @@ export default function DrawIOEditor({
 
   // ── Render ────────────────────────────────────────────────────────────────
   const isDark = mode === "dark";
+  const buttonClass = `${BUTTON_BASE_CLASS} ${isDark ? BUTTON_DARK_CLASS : BUTTON_LIGHT_CLASS}`;
+  const overlayClass = `absolute inset-0 z-10 flex items-center justify-center ${
+    isDark ? "bg-[#0E0F12]" : "bg-white"
+  }`;
 
   return (
     <div className={className ?? "flex h-screen w-full flex-col bg-neutral-100"}>
@@ -259,22 +264,22 @@ export default function DrawIOEditor({
       <div className={`flex items-center justify-between border-b px-4 py-3 transition-colors duration-300 ${
         isDark ? "bg-[#101113] border-[#2A2D31]" : "bg-white border-[#E4E7EC]"
       }`}>
-        <Link href="/"><button className={BUTTON_CLASS}>HOME</button></Link>
+        <Link href="/"><button className={buttonClass}>HOME</button></Link>
 
         <div>
           <h1 className={`text-sm font-semibold ${isDark ? "text-[#F5F5F5]" : "text-[#111827]"}`}>
-            Draw.io Embedded Editor
+            Diagram canvas
           </h1>
           <p className={`text-xs ${isDark ? "text-[#A0A7B4]" : "text-neutral-500"}`}>
-            diagrams.net Embed Mode + postMessage API
+            Flowcharts, system design and more
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={requestSave}  className={BUTTON_CLASS}>Save</button>
-          <button onClick={exportPNG}    className={BUTTON_CLASS}>Export PNG</button>
-          <button onClick={exportSVG}    className={BUTTON_CLASS}>Export SVG</button>
-          <button onClick={toggleTheme}  className={BUTTON_CLASS}>
+          <button onClick={requestSave}  className={buttonClass}>Save</button>
+          <button onClick={exportPNG}    className={buttonClass}>Export PNG</button>
+          <button onClick={exportSVG}    className={buttonClass}>Export SVG</button>
+          <button onClick={toggleTheme}  className={buttonClass}>
             {isDark ? "Light Mode" : "Dark Mode"}
           </button>
         </div>
@@ -292,10 +297,10 @@ export default function DrawIOEditor({
 
         {/* Loading state */}
         {!isReady && !loadError && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white dark:bg-[#0E0F12]">
+          <div className={overlayClass}>
             <div className="flex flex-col items-center gap-3">
-              <p className="text-sm text-neutral-500 dark:text-neutral-400">Loading diagrams.net...</p>
-              <div className="h-1 w-48 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
+              <p className={`text-sm ${isDark ? "text-neutral-400" : "text-neutral-500"}`}>Loading diagrams.net...</p>
+              <div className={`h-1 w-48 overflow-hidden rounded-full ${isDark ? "bg-neutral-700" : "bg-neutral-200"}`}>
                 <div className="h-full w-1/2 animate-pulse bg-blue-500" />
               </div>
             </div>
@@ -304,10 +309,10 @@ export default function DrawIOEditor({
 
         {/* Error state */}
         {loadError && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white dark:bg-[#0E0F12]">
+          <div className={overlayClass}>
             <div className="flex flex-col items-center gap-4">
               <p className="text-sm text-red-500">Failed to load diagrams.net editor</p>
-              <button onClick={retryLoad} className={BUTTON_CLASS}>Retry</button>
+              <button onClick={retryLoad} className={buttonClass}>Retry</button>
             </div>
           </div>
         )}

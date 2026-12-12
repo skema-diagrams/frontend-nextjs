@@ -116,6 +116,25 @@ export type ERDSchema = {
 };
 
 /**
+ * A syntax problem found while parsing the DSL
+ * @typedef {Object} ERDParseError
+ * @property {number} line - 1-based line number
+ * @property {string} message - Human-readable description
+ */
+export type ERDParseError = {
+  line: number;
+  message: string;
+};
+
+/**
+ * Result of parsing the DSL: the schema built so far plus any errors
+ */
+export type ERDParseResult = {
+  schema: ERDSchema;
+  errors: ERDParseError[];
+};
+
+/**
  * ReactFlow node data for entity/table nodes
  * Extends Entity with theme and config information
  * @typedef {Object} ERDNodeData

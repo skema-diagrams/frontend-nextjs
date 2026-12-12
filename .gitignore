@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+CLAUDE.local.md
+
+playwright-output/
+playwright-profile/
+
+visual-review/*
+
+node_modules/*
+
+coverage/*
+
+.claude*

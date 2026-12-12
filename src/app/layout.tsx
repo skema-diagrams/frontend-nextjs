@@ -18,11 +18,21 @@ export const metadata: Metadata = {
   description: "Build diagrams effortlessly. Use a visual canvas or generate ERDs from structured data.",
   icons: {
     icon: [
-      { url: "/favicon.ico" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
     apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "Skema - Diagram Builder",
+    description: "Draw freely on a canvas, or turn a schema into an ERD in seconds.",
+    images: [{ url: "/brand/skema-banner-2560x1440.png", width: 2560, height: 1440, alt: "Skema" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/brand/skema-banner-2560x1440.png"],
   },
 };
 
